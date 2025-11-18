@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
-export class Session extends Document {
-  @Prop({ required: true, unique: true })
-  userId: string;
+export class Session {
+  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  userId: Types.ObjectId;
 
   @Prop({ required: true, unique: true })
   sessionId: string;
@@ -21,4 +21,8 @@ export class Session extends Document {
   @Prop()
   expiresAt: Date;
 }
+
+export type SessionDocument = Session &
+  Document & { _id: Types.ObjectId | string };
+
 export const SessionSchema = SchemaFactory.createForClass(Session);
