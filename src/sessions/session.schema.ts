@@ -20,6 +20,9 @@ export class Session {
 
   @Prop()
   expiresAt: Date;
+  
+  @Prop({default: true})
+  isValid: boolean
 }
 
 export type SessionDocument = Session &

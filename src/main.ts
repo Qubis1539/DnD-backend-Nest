@@ -23,7 +23,7 @@ async function bootstrap() {
       transform: true, // превращает plain object в экземпляр класса DTO
     }),
   );
-
+  console.log("start server http://localhost:"+PORT )
   await app.listen(PORT);
 }
 bootstrap();

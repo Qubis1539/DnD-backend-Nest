@@ -4,6 +4,8 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { SessionsModule } from './sessions/sessions.module';
+import { AppService } from './app.service';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -13,5 +15,9 @@ import { SessionsModule } from './sessions/sessions.module';
     RoomsModule,
     SessionsModule,
   ],
+  controllers:[AppController],
+  providers:[
+    AppService
+  ]
 })
 export class AppModule {}

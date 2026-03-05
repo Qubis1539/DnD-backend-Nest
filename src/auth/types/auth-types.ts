@@ -8,4 +8,10 @@ export type RegisterParams = {
 export type LoginParams = {
   usernameOrEmail: string;
   password: string;
+  headers?: Record<string, string>;
+
 };
+
+export type LogoutParams = {
+  refreshToken:  string,
+}

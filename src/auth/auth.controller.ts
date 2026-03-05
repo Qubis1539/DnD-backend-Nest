@@ -52,9 +52,10 @@ export class AuthController {
         ...dto,
         headers: { userAgent, ip, device },
       });
-      this.authService.setTokensCookies(res, registerData.tokens);
+      const userData = await this.authService.login({usernameOrEmail: registerData.user.email,password: registerData.user.password})
+      this.authService.setTokensCookies(res, userData.tokens);
       // console.log('got tokens', registerData.tokens);
-      const safeUser = new UserResponseDto(registerData.user);
+      const safeUser = new UserResponseDto(userData.user);
       return res.status(HttpStatus.CREATED).json(safeUser);
     } catch (error) {
       console.log(error);

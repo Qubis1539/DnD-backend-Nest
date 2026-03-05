@@ -9,16 +9,18 @@ import type { UserDocument } from 'src/users/user.schema';
 
 import { SessionsService } from 'src/sessions/sessions.service';
 import { UsersService } from '../users/users.service';
-import { LoginParams, RegisterParams } from './types/auth-types';
+import { LoginParams, LogoutParams, RegisterParams } from './types/auth-types';
 
 type Tokens = {
   accessToken: string;
   refreshToken: string;
 };
-type RegisterLoginResponse = {
-  tokens: Tokens;
-  user: UserDocument;
-};
+type RegistrationResponce = {
+  user: UserDocument
+}
+type LoginResponce = {
+  tokens: Tokens
+} & RegistrationResponce
 
 type setTokenParams = {
   res: Response;
@@ -41,10 +43,25 @@ export class AuthService {
     username,
     password,
     headers,
-  }: RegisterParams): Promise<RegisterLoginResponse> {
+  }: RegisterParams): Promise<RegistrationResponce> {
     const user = await this.usersService.create(username, email, password);
     if (!user) throw new Error('User not created');
-    const session = await this.sessionService.create({
+   
+    return {  user };
+  }
+  async login({
+    usernameOrEmail,
+    password,
+    headers
+  }: LoginParams): Promise<LoginResponce> {
+    const user = await this.usersService.validateUser(
+      usernameOrEmail,
+      password
+    );
+    // console.log(user);
+
+    if (!user) throw new NotFoundException('User not found');
+     const session = await this.sessionService.create({
       userId: user._id.toString(),
       userAgent: headers?.['user-agent'],
       ip: headers?.['x-forwarded-for'] || headers?.['socket.remoteAddress'],
@@ -54,30 +71,11 @@ export class AuthService {
       user._id.toString(),
       session.sessionId,
     );
-    return { tokens, user };
-  }
-  async login({
-    usernameOrEmail,
-    password,
-  }: LoginParams): Promise<RegisterLoginResponse> {
-    const user = await this.usersService.validateUser(
-      usernameOrEmail,
-      password,
-    );
-    // console.log(user);
-
-    if (!user) throw new NotFoundException('User not found');
-    const session = await this.sessionService.create({
-      userId: user._id.toString(),
-    });
-    const tokens = await this.genereateTokens(
-      user._id.toString(),
-      session.sessionId,
-    );
+   
     return { tokens, user };
   }
 
-  async logout(refreshToken: string) {
+  async logout( {refreshToken}: LogoutParams) {
     const payload = this.jwtService.verify(refreshToken, {
       secret: env.JWT_SECRET,
     });
